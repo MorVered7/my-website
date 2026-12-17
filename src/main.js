@@ -29,7 +29,9 @@ useComputerButton.addEventListener('click', () => {
 });
 
 window.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') leaveComputer();
+  if (event.key !== 'Escape') return;
+  // With the Start menu open, Esc only closes the menu.
+  if (!desktop.closeMenu()) leaveComputer();
 });
 
 // The button starts disabled in index.html because the desk takes a moment to load.

@@ -50,6 +50,9 @@ body {
   background: #ffd9a0;
   color: #2a1c10;
   font: 600 16px system-ui, sans-serif;
+  text-shadow: none;
+  box-shadow: none;
+  z-index: 1; /* stays above the desk while it fades in */
 }
 
 #use-computer:not(:focus-visible) {

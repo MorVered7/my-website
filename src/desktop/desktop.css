@@ -1,17 +1,26 @@
+/* 98.css styles plain elements such as every button on the page. In a layer,
+   it always loses to the site's own styles, whatever their order. */
+@import '98.css/dist/98.css' layer(retro);
+
 #desktop {
+  --retro-font: 'Pixelated MS Sans Serif', Tahoma, Arial, sans-serif;
   position: fixed;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  overflow: hidden;
+  /* Unlike hidden, clip also stops the browser from scrolling to a focused
+     button that is partly outside. */
+  overflow: clip;
+  transform-origin: 0 0;
   background: #008080;
   color: #000;
   color-scheme: light;
-  font: 14px Tahoma, Geneva, Verdana, sans-serif;
+  font: 11px var(--retro-font);
   outline: none;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.25s, visibility 0.25s;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 #desktop.open {
@@ -21,29 +30,262 @@
   transition: opacity 0.25s;
 }
 
-.taskbar {
+#desktop [hidden] {
+  display: none;
+}
+
+#desktop ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#desktop img {
+  display: block;
+  flex: none;
+}
+
+.workspace {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+  isolation: isolate; /* keeps windows under the Start menu */
+}
+
+/* Icons. Sizes match ICON in look.js. */
+.icons {
+  position: absolute;
+  inset: 8px auto 0 8px;
   display: flex;
-  padding: 4px;
+  flex-flow: column wrap;
+  align-content: flex-start;
+}
+
+.icons button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 84px;
+  height: 72px;
+  min-width: 0;
+  padding: 4px 2px;
+  background: none;
+  color: #fff;
+  text-shadow: none;
+  outline: none;
+}
+
+.icons button,
+.icons button:not(:disabled):hover,
+.icons button:not(:disabled):active {
+  box-shadow: none;
+}
+
+.icons img {
+  width: 32px;
+  height: 32px;
+}
+
+.icons span {
+  padding: 2px 3px;
+  border: 1px solid transparent;
+}
+
+.icons button:focus span {
+  background: #000080;
+  border: 1px dotted #ffd;
+}
+
+.icons button:focus img {
+  filter: brightness(0.6) sepia(1) hue-rotate(190deg) saturate(2.5);
+}
+
+.hint {
+  position: absolute;
+  left: 92px;
+  padding: 3px 6px;
+  border: 1px solid #000;
+  background: #ffffe1;
+  transform: translateY(-50%);
+}
+
+/* Windows */
+.workspace .window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+
+.workspace .window.maximized {
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+.workspace .title-bar {
+  gap: 4px;
+  touch-action: none; /* dragging a window must not scroll the page */
+}
+
+.title-bar img {
+  width: 14px;
+  height: 14px;
+}
+
+.workspace .title-bar-text {
+  flex: 1;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.title-bar-controls button:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -3px;
+}
+
+.workspace .window-body {
+  flex: 1;
+  min-height: 0;
+  margin: 3px 0 0;
+  padding: 10px 12px;
+  overflow: auto;
+  background: #fff;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080,
+    inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a;
+  font: 13px/1.5 Tahoma, Verdana, sans-serif;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.window-body p {
+  margin: 0 0 1em;
+}
+
+/* Taskbar. Its height matches TASKBAR_HEIGHT in look.js. */
+.taskbar {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  height: 30px;
+  padding: 4px 3px 3px;
   background: #c0c0c0;
   box-shadow: inset 0 1px #dfdfdf, inset 0 2px #fff;
 }
 
-.shut-down {
-  padding: 6px 12px;
-  border: 0;
-  background: #c0c0c0;
-  color: inherit;
-  font: bold 14px Tahoma, Geneva, Verdana, sans-serif;
-  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff,
-    inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+.taskbar > button,
+.tasks button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 6px 0 4px;
 }
 
-.shut-down:active {
+.taskbar button img {
+  width: 16px;
+  height: 16px;
+}
+
+.start {
+  font-weight: bold;
+}
+
+.start[aria-expanded='true'],
+.tasks button[aria-pressed='true'] {
   box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a,
     inset -2px -2px #dfdfdf, inset 2px 2px #808080;
 }
 
-.shut-down:focus-visible {
-  outline: 1px dotted #000;
-  outline-offset: -5px;
+.tasks button[aria-pressed='true'] {
+  background: #dcdcdc;
+  font-weight: bold;
+}
+
+.tasks {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.tasks button {
+  flex: 0 1 130px;
+}
+
+.tasks span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.clock {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  white-space: nowrap;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080;
+}
+
+/* Start menu */
+.start-menu {
+  position: absolute;
+  bottom: 27px;
+  left: 2px;
+  display: flex;
+}
+
+.start-menu-name {
+  padding: 8px 4px;
+  background: linear-gradient(#1084d0, #000080);
+  color: #fff;
+  font: bold 16px Arial, sans-serif;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.start-menu ul {
+  width: 150px;
+}
+
+.start-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  text-align: left;
+}
+
+.start-menu button,
+.start-menu button:not(:disabled):hover,
+.start-menu button:not(:disabled):active {
+  box-shadow: none;
+}
+
+.start-menu button img {
+  width: 24px;
+  height: 24px;
+}
+
+.start-menu button:hover,
+.start-menu button:focus-visible {
+  background: #000080;
+  color: #fff;
+  text-shadow: none;
+}
+
+.start-menu button:focus {
+  outline: none;
+}
+
+.divider {
+  height: 2px;
+  margin: 4px 2px;
+  background: linear-gradient(#808080 50%, #fff 50%);
 }

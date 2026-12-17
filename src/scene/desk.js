@@ -9,6 +9,7 @@ import {
   createPostcards,
   createTrailMap,
 } from './keepsakes.js';
+import { BORDER, createScreenMaterial } from './screen.js';
 import { createTable, TABLE_HEIGHT } from './table.js';
 
 // Everything around the table. Each model is public/models/<name>.glb, sized in
@@ -29,7 +30,7 @@ const CLUTTER = [
   // Travel, photography and skiing
   { name: 'postcards', at: [0.57, TOP, 0.22], create: createPostcards },
   { name: 'camera', at: [0.55, TOP, 0.03], turn: 10, create: createCamera },
-  { name: 'camel', at: [-0.35, TOP, -0.02], turn: 14, scale: 1.2 },
+  { name: 'camel', at: [-0.35, TOP, -0.02], turn: 14, scale: 0.8 },
   { name: 'globe', at: [-0.6, TOP, -0.2], turn: 0 },
   { name: 'trail-map', at: [-0.59, TOP, 0.225], turn: 8, create: createTrailMap },
   { name: 'mini-skis', at: [0.73, TOP, -0.02], turn: 14, create: createMiniSkis },
@@ -51,36 +52,6 @@ async function loadItem({ name, at, turn = 0, scale = 1, create = null }) {
     object.receiveShadow = object.isMesh;
   });
   return item;
-}
-
-// Black border around the picture, as a fraction of the picture's size.
-const BORDER = 0.1;
-
-// What the computer shows from a distance: the same teal and taskbar as the
-// HTML desktop that fades in on top of it, with the thin black border that old
-// monitors had around the picture.
-function createScreenMaterial() {
-  const width = 1200;
-  const height = 1000;
-  const canvas = document.createElement('canvas');
-  canvas.width = width * (1 + 2 * BORDER);
-  canvas.height = height * (1 + 2 * BORDER);
-  const draw = canvas.getContext('2d');
-  draw.fillStyle = '#070b0b';
-  draw.fillRect(0, 0, canvas.width, canvas.height);
-  draw.translate(width * BORDER, height * BORDER);
-  draw.fillStyle = '#008080';
-  draw.fillRect(0, 0, width, height);
-  draw.fillStyle = '#c0c0c0';
-  draw.fillRect(0, 948, width, 52);
-  draw.fillStyle = '#ffffff';
-  draw.fillRect(0, 949, width, 2);
-
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 8;
-  // Unlit and not tone mapped, so its colors match the HTML exactly.
-  return new THREE.MeshBasicMaterial({ map, toneMapped: false });
 }
 
 // The picture is a flat rectangle just behind the curved glass. The camera

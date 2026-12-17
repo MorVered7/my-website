@@ -29,9 +29,14 @@ Postcard photos from Wikimedia Commons (CC0 or public domain), cropped, brighten
 - **postcard-marrakesh.webp**: [Morocco](https://commons.wikimedia.org/wiki/File:Morocco_CMS_CC-BY_(15560638589).jpg) by Carlos ZGZ
 - **postcard-nice.webp**: [Beach of Nice, France](https://commons.wikimedia.org/wiki/File:Beach_of_Nice,_France.jpg)
 
+## Retro desktop
+
+- [98.css](https://github.com/jdan/98.css) by Jordan Scales, MIT License: window and button styles, and the pixel font
+
 ## Made for this site
 
 - **trail-map.webp**: an original drawing of Stevens Pass, not the resort's official map
 - **ski-top.webp**: redrawn to resemble the owner's Line Pandora 94 skis
 - **camera-front.webp, camera-lens.webp**: lettering redrawn to resemble the owner's Canon PowerShot ELPH 330 HS
 - **matcha.webp**: original
+- **Desktop icons** in `src/desktop/icons/`: original
