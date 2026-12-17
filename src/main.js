@@ -6,7 +6,7 @@ let enteredByKeyboard = false;
 
 const desktop = createDesktop({ onShutDown: leaveComputer });
 
-export const deskScene = createDeskScene(document.querySelector('#app'), {
+export const deskScene = await createDeskScene(document.querySelector('#app'), {
   onArrive: desktop.show,
   onScreenMove: desktop.place,
   onReturn() {
@@ -31,3 +31,6 @@ useComputerButton.addEventListener('click', () => {
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') leaveComputer();
 });
+
+// The button starts disabled in index.html because the desk takes a moment to load.
+useComputerButton.disabled = false;

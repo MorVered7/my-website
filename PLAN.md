@@ -20,7 +20,7 @@
 7. **Phones and shortcut.** Swipe to orbit, full-screen windows, big icons, corner "Resume" link, and a plain page if 3D can't run. *Check: open it on your own phone.*
 8. **First launch.** Put it online at a free address, with a loading screen and a link preview image. *Check: send it to one friend.*
 9. **Minesweeper.** *Check: win a game, lose a game, and flag a mine on a phone.*
-10. **Clickable clutter and sounds.** Lamp toggles, plant wobbles, mug steams; clicks, chime, hum, mute button. *Check: silent until the first click, and mute is remembered.*
+10. **Clickable clutter and sounds.** Lamp toggles, plant wobbles, matcha ice clinks; clicks, chime, hum, mute button. *Check: silent until the first click, and mute is remembered.*
 11. **Your real content.** Resume, projects, bio and two or three personal objects for the desk. *Check: read every word as if you were an employer.*
 
 ## Main risks

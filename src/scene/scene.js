@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createDesk } from './desk.js';
-import { createFlight } from './flight.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { loadDesk } from './desk.js';
+import { addSpace } from './space.js';
+import { createFlight, FIELD_OF_VIEW } from './flight.js';
 import { onObjectClick } from './click.js';
 
-const FIELD_OF_VIEW = 35;
 const START_DIRECTION = new THREE.Vector3(0.55, 0.42, 1).normalize();
 
-// Zoom limits, relative to the distance where the whole desk just fits.
+// Distances, relative to the distance where the whole desk just fits.
+const START = 1.05;
 const CLOSEST = 0.55;
 const FARTHEST = 1.5;
 
@@ -19,44 +21,53 @@ const LOWEST_VIEW = THREE.MathUtils.degToRad(84);
 const BOB_HEIGHT = 0.025;
 const BOB_SECONDS = 6;
 
-function addLights(scene) {
-  scene.add(new THREE.HemisphereLight(0xa9b4ff, 0x2a1c2e, 1.1));
+// Dim night lighting for the whole room. The warm lamp and the glow of the
+// screen are part of the desk itself, in desk.js.
+function addNightLights(scene, renderer) {
+  // Faint reflections, so metal and glazed surfaces don't look flat.
+  const generator = new THREE.PMREMGenerator(renderer);
+  scene.environment = generator.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.16;
+  generator.dispose();
 
-  const key = new THREE.DirectionalLight(0xffe2bd, 2.2);
-  key.position.set(2, 3.5, 2.5);
-  key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
-  key.shadow.normalBias = 0.01;
-  Object.assign(key.shadow.camera, {
-    left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: 1, far: 8,
+  scene.add(new THREE.HemisphereLight(0x7c9cc0, 0x1c1a1c, 0.5));
+
+  // Soft warm light from the front, so the computer stays easy to see.
+  const front = new THREE.DirectionalLight(0xffc793, 0.9);
+  front.position.set(-1.6, 2.6, 2.6);
+  front.castShadow = true;
+  front.shadow.mapSize.set(2048, 2048);
+  front.shadow.normalBias = 0.006;
+  front.shadow.radius = 5;
+  Object.assign(front.shadow.camera, {
+    left: -1.5, right: 1.5, top: 1.5, bottom: -1.5, near: 1, far: 7,
   });
-  scene.add(key);
+  scene.add(front);
 
-  // Cool light from behind so the desk stands out from the dark background.
-  const rim = new THREE.DirectionalLight(0x6f7dff, 1.2);
-  rim.position.set(-2.5, 1.5, -3);
-  scene.add(rim);
+  // Moonlight from behind, so the desk stands out from the dark background.
+  const moon = new THREE.DirectionalLight(0x9fbfe6, 1.0);
+  moon.position.set(-2.5, 1.8, -3);
+  scene.add(moon);
 }
 
 // onArrive(rect): the camera reached the computer. rect is where its screen
 //   sits inside the container, in pixels.
 // onScreenMove(rect): the window was resized, so that spot changed.
 // onReturn(): the camera is back at the desk.
-export function createDeskScene(container, { onArrive, onScreenMove, onReturn }) {
+export async function createDeskScene(container, { onArrive, onScreenMove, onReturn }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
   container.append(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0e0b14);
-  addLights(scene);
+  addNightLights(scene, renderer);
 
-  const desk = createDesk();
+  const space = addSpace(scene, renderer);
+
+  const { desk, radius: deskRadius, updateGlow } = await loadDesk();
   scene.add(desk);
-  const deskRadius = new THREE.Box3()
-    .setFromObject(desk)
-    .getBoundingSphere(new THREE.Sphere()).radius;
 
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 50);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -72,7 +83,7 @@ export function createDeskScene(container, { onArrive, onScreenMove, onReturn })
   const flight = createFlight({
     camera,
     controls,
-    screen: desk.getObjectByName('screen'),
+    picture: desk.getObjectByName('picture'),
     reducedMotion,
   });
 
@@ -96,7 +107,7 @@ export function createDeskScene(container, { onArrive, onScreenMove, onReturn })
     // When resizing, keep the visitor's angle and zoom level.
     const scale = previousFit ? fitDistance / previousFit : 1;
     if (!previousFit) {
-      camera.position.copy(START_DIRECTION).multiplyScalar(fitDistance);
+      camera.position.copy(START_DIRECTION).multiplyScalar(fitDistance * START);
     }
     if (flight.atDesk) {
       camera.position.multiplyScalar(scale);
@@ -110,6 +121,7 @@ export function createDeskScene(container, { onArrive, onScreenMove, onReturn })
 
   new ResizeObserver(resize).observe(container);
   resize();
+  renderer.domElement.classList.add('ready');
 
   onObjectClick({
     canvas: renderer.domElement,
@@ -139,6 +151,8 @@ export function createDeskScene(container, { onArrive, onScreenMove, onReturn })
     desk.position.y = Math.sin(phase) * BOB_HEIGHT * amount;
     desk.rotation.z = Math.sin(phase * 0.7) * 0.008 * amount;
     desk.rotation.x = Math.cos(phase * 0.5) * 0.006 * amount;
+    updateGlow(camera, flight.progress);
+    space.update(camera, reducedMotion.matches ? 0 : time / 1000);
     renderer.render(scene, camera);
 
     if (event === 'arrived') {

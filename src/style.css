@@ -1,5 +1,5 @@
 :root {
-  --night: #0e0b14;
+  --night: #05080d;
   color-scheme: dark;
 }
 
@@ -17,11 +17,18 @@ body {
 #app {
   position: fixed;
   inset: 0;
+  background: radial-gradient(circle at 50% 45%, #10202f 0%, #0a121c 45%, var(--night) 80%);
 }
 
 #app canvas {
   display: block;
   cursor: grab;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+#app canvas.ready {
+  opacity: 1;
 }
 
 #app canvas.over-computer {
