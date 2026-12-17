@@ -1,1 +1,3 @@
-// Entry point. The 3D desk scene starts here in step 2.
+import { createDeskScene } from './scene/scene.js';
+
+export const deskScene = createDeskScene(document.querySelector('#app'));

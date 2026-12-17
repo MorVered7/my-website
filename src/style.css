@@ -18,3 +18,12 @@ body {
   position: fixed;
   inset: 0;
 }
+
+#app canvas {
+  display: block;
+  cursor: grab;
+}
+
+#app canvas:active {
+  cursor: grabbing;
+}
