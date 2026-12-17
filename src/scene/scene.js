@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createDesk } from './desk.js';
+import { createFlight } from './flight.js';
+import { onObjectClick } from './click.js';
 
 const FIELD_OF_VIEW = 35;
 const START_DIRECTION = new THREE.Vector3(0.55, 0.42, 1).normalize();
@@ -36,7 +38,11 @@ function addLights(scene) {
   scene.add(rim);
 }
 
-export function createDeskScene(container) {
+// onArrive(rect): the camera reached the computer. rect is where its screen
+//   sits inside the container, in pixels.
+// onScreenMove(rect): the window was resized, so that spot changed.
+// onReturn(): the camera is back at the desk.
+export function createDeskScene(container, { onArrive, onScreenMove, onReturn }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -54,11 +60,21 @@ export function createDeskScene(container) {
 
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 50);
   const controls = new OrbitControls(camera, renderer.domElement);
+  // OrbitControls sets its own cursor, which would override the ones in style.css.
+  renderer.domElement.style.cursor = '';
   controls.enableDamping = true;
   controls.enablePan = false; // the desk always stays in the center
   controls.rotateSpeed = 0.7;
   controls.minPolarAngle = HIGHEST_VIEW;
   controls.maxPolarAngle = LOWEST_VIEW;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const flight = createFlight({
+    camera,
+    controls,
+    screen: desk.getObjectByName('screen'),
+    reducedMotion,
+  });
 
   let fitDistance;
 
@@ -75,32 +91,66 @@ export function createDeskScene(container) {
     const previousFit = fitDistance;
     fitDistance = deskRadius / Math.sin(Math.min(halfVertical, halfHorizontal));
 
-    if (previousFit) {
-      // Keep the visitor's angle and zoom level.
-      camera.position.multiplyScalar(fitDistance / previousFit);
-    } else {
-      camera.position.copy(START_DIRECTION).multiplyScalar(fitDistance);
-    }
     controls.minDistance = fitDistance * CLOSEST;
     controls.maxDistance = fitDistance * FARTHEST;
-    controls.update();
+    // When resizing, keep the visitor's angle and zoom level.
+    const scale = previousFit ? fitDistance / previousFit : 1;
+    if (!previousFit) {
+      camera.position.copy(START_DIRECTION).multiplyScalar(fitDistance);
+    }
+    if (flight.atDesk) {
+      camera.position.multiplyScalar(scale);
+      controls.update();
+    } else {
+      flight.resize(scale);
+      if (flight.atComputer) onScreenMove(flight.screenRect(width, height));
+    }
     renderer.render(scene, camera);
   }
 
   new ResizeObserver(resize).observe(container);
   resize();
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  onObjectClick({
+    canvas: renderer.domElement,
+    camera,
+    root: desk,
+    target: desk.getObjectByName('computer'),
+    isEnabled: () => flight.atDesk,
+    onClick: () => flight.enter(),
+  });
 
-  renderer.setAnimationLoop((milliseconds) => {
-    const phase = (milliseconds / 1000 / BOB_SECONDS) * Math.PI * 2;
-    const amount = reducedMotion.matches ? 0 : 1;
+  let previousTime = 0;
+
+  renderer.setAnimationLoop((time) => {
+    // Cap the step so returning to a background tab doesn't skip the flight.
+    const seconds = Math.min((time - previousTime) / 1000, 0.1);
+    previousTime = time;
+
+    // The HTML desktop is covering the screen, so there is nothing to animate.
+    if (flight.atComputer) return;
+
+    const event = flight.update(seconds);
+    if (flight.atDesk) controls.update();
+
+    // Settle the desk while flying in, so the screen lines up on arrival.
+    const amount = reducedMotion.matches ? 0 : 1 - flight.progress;
+    const phase = (time / 1000 / BOB_SECONDS) * Math.PI * 2;
     desk.position.y = Math.sin(phase) * BOB_HEIGHT * amount;
     desk.rotation.z = Math.sin(phase * 0.7) * 0.008 * amount;
     desk.rotation.x = Math.cos(phase * 0.5) * 0.006 * amount;
-    controls.update();
     renderer.render(scene, camera);
+
+    if (event === 'arrived') {
+      onArrive(flight.screenRect(container.clientWidth, container.clientHeight));
+    } else if (event === 'returned') {
+      onReturn();
+    }
   });
 
-  return { scene, camera, controls, desk, renderer };
+  return {
+    scene, camera, controls, desk, renderer, flight,
+    enterComputer: () => flight.enter(),
+    leaveComputer: () => flight.leave(),
+  };
 }

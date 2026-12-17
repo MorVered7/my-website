@@ -24,6 +24,28 @@ body {
   cursor: grab;
 }
 
+#app canvas.over-computer {
+  cursor: pointer;
+}
+
 #app canvas:active {
   cursor: grabbing;
+}
+
+/* Keyboard way into the computer. Only visible once focused with Tab. */
+#use-computer {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #ffd9a0;
+  color: #2a1c10;
+  font: 600 16px system-ui, sans-serif;
+}
+
+#use-computer:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }

@@ -50,11 +50,13 @@ function createTable() {
 
 function createComputer() {
   const beige = 0xd8cfb8;
-  const screen = box(0.36, 0.27, 0.01, 0x008080, [0, 0.34, 0.176], {
-    emissive: 0x008080,
-    emissiveIntensity: 0.6,
-  });
+  // Unlit, so its teal matches the HTML desktop that fades in on top of it.
+  const screen = new THREE.Mesh(
+    new THREE.BoxGeometry(0.36, 0.27, 0.01),
+    new THREE.MeshBasicMaterial({ color: 0x008080 }),
+  );
   screen.name = 'screen';
+  screen.position.set(0, 0.34, 0.176);
   return group(
     'computer',
     [0, DESK_TOP, -0.1],
