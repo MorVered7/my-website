@@ -9,7 +9,10 @@ export const person = {
   email: 'mor.vered.dev@gmail.com',
   // Add profiles like this: { label: 'LinkedIn', url: 'https://www.linkedin.com/in/...' }
   // The first one also appears in the corner label.
-  links: [{ label: 'GitHub', url: 'https://github.com/MorVered7' }],
+  links: [
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/morvered/' },
+    { label: 'GitHub', url: 'https://github.com/MorVered7' },
+  ],
   resumeFile: 'resume.pdf', // in the public folder
 };
 

@@ -1,6 +1,6 @@
 import { projects } from '../content.js';
 import {
-  aboutHtml, contactHtml, projectHtml, resumeHtml, resumeLink,
+  aboutHtml, contactHtml, projectHtml, resumePdfHtml, resumeLink,
 } from '../content-html.js';
 import { creditsHtml } from './credits.js';
 import folderIcon from './icons/folder.svg';
@@ -26,10 +26,11 @@ export const programs = [
     id: 'resume',
     name: 'Resume',
     icon: resumeIcon,
-    width: 440,
-    height: 420,
+    width: 620,
+    height: 640,
+    className: 'pdf',
     toolbar: resumeLink('Download PDF', 'retro-button'),
-    content: resumeHtml(),
+    content: resumePdfHtml(),
   },
   {
     id: 'about',

@@ -20,6 +20,13 @@ export const resumeLink = (label, className = '') => {
   return `<a class="${className}" href="${person.resumeFile}" download="${escapeHtml(fileName)}">${label}</a>`;
 };
 
+// The real PDF, shown inside the Resume window. Browsers that can't display
+// PDFs inline (many phones) see the download link instead.
+export const resumePdfHtml = () => `
+  <object class="pdf-frame" data="${person.resumeFile}#view=FitH" type="application/pdf" aria-label="${escapeHtml(person.name)} resume">
+    <p>This browser can't show the PDF here. ${resumeLink('Download the resume')}</p>
+  </object>`;
+
 export const aboutHtml = () => paragraphs(about);
 
 export function projectHtml({ name, summary, facts, picture, story, links }) {
