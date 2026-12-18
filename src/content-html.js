@@ -66,11 +66,9 @@ export const contactHtml = () => `
 
 export const welcomeHtml = () => `
   <p>Hi, I'm ${escapeHtml(person.name.split(' ')[0])}. Welcome to my computer.</p>
-  <p>The hardware is from 1998. The work on it is from this decade.</p>
   <p>&gt; Folders on the left are my projects. One click opens them.<br>
   &gt; Want the short version? ${resumeLink('Download my resume')}<br>
   &gt; Say hi: ${emailLink(person.email)}</p>
-  <p>P.S. Something on this desk doesn't quite close.</p>
 `;
 
 // Pieces for index.html and plain.html, put in by vite.config.js. Being part of

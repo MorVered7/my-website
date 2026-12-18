@@ -55,7 +55,7 @@ export const programs = [
     name: 'Welcome.txt',
     icon: aboutIcon,
     width: 440,
-    height: 370,
+    height: 250,
     className: 'notepad',
     content: welcomeHtml(),
     startMenuOnly: true, // opens by itself on the first visit
