@@ -16,8 +16,8 @@
 3. **Click the computer.** Camera flies in, a blank teal desktop fills most of the screen, and Esc or "Shut Down" flies back. *Check: go in and out several times; dragging never counts as a click.*
 4. **Real models and night lighting.** Desk, beige CRT, keyboard, plant, mug, lamp, glowing screen. *Check: does it look realistic enough, and cozy? We swap any model you dislike.*
 5. **Working desktop.** Icons, taskbar, clock, Start menu, windows that drag, stack, minimize and close. *Check: open three windows and shuffle them.*
-6. **Placeholder content.** Three project folders, Resume with download, Notepad-style About Me, Contact. *Check: every icon opens and every link works.*
-7. **Phones and shortcut.** Swipe to orbit, full-screen windows, big icons, corner "Resume" link, and a plain page if 3D can't run. *Check: open it on your own phone.*
+6. **Placeholder content and shortcuts.** Three project folders, Resume with download, Notepad-style About Me, Contact, Credits. Also a nameplate on the desk, a corner label with your name and resume link, a "Click the computer" hint, and a plain, fast page with the same content. *Check: every icon opens and every link works.*
+7. **Phones.** Swipe to orbit, full-screen windows and big icons. *Check: open it on your own phone.*
 8. **First launch.** Put it online at a free address, with a loading screen and a link preview image. *Check: send it to one friend.*
 9. **Minesweeper.** *Check: win a game, lose a game, and flag a mine on a phone.*
 10. **Clickable clutter and sounds.** Lamp toggles, plant wobbles, matcha ice clinks; clicks, chime, hum, mute button. *Check: silent until the first click, and mute is remembered.*

@@ -1,5 +1,6 @@
 import starIcon from './icons/star.svg';
 import powerIcon from './icons/power.svg';
+import { escapeHtml } from '../content-html.js';
 import { SYSTEM_NAME } from './look.js';
 
 // The bar along the bottom: Start menu, one button per open window, and a clock.
@@ -11,7 +12,7 @@ export function createTaskbar({ programs, onOpen, onToggleWindow, onShutDown }) 
       <div class="start-menu-name" aria-hidden="true">${SYSTEM_NAME}</div>
       <ul>
         ${programs.map(({ id, name, icon }) => `
-          <li><button type="button" data-program="${id}"><img src="${icon}" alt="" />${name}</button></li>
+          <li><button type="button" data-program="${id}"><img src="${icon}" alt="" />${escapeHtml(name)}</button></li>
         `).join('')}
         <li class="divider"></li>
         <li><button type="button" class="shut-down"><img src="${powerIcon}" alt="" />Shut Down</button></li>
@@ -92,7 +93,7 @@ export function createTaskbar({ programs, onOpen, onToggleWindow, onShutDown }) 
           button.type = 'button';
           button.dataset.window = id;
           button.title = name;
-          button.innerHTML = `<img src="${icon}" alt="" /><span>${name}</span>`;
+          button.innerHTML = `<img src="${icon}" alt="" /><span>${escapeHtml(name)}</span>`;
           tasks.append(button);
         }
         button.setAttribute('aria-pressed', active);

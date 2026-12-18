@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { person } from '../content.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // Small personal objects built from simple shapes. Their artwork lives in
@@ -318,4 +319,80 @@ export async function createIcedMatcha() {
   );
   drink.add(glass);
   return drink;
+}
+
+const CERAMIC = '#efe6d6';
+
+// The front of the nameplate, with the name from content.js.
+function drawNameplate(width, height) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = Math.round((1024 * height) / width);
+  const draw = canvas.getContext('2d');
+  draw.fillStyle = CERAMIC;
+  draw.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Long names get smaller letters.
+  const font = (size) => `600 ${size}px Georgia, "Times New Roman", serif`;
+  const room = canvas.width - 110;
+  let size = canvas.height * 0.6;
+  draw.font = font(size);
+  size *= Math.min(1, room / draw.measureText(person.name).width);
+  draw.font = font(size);
+  draw.textAlign = 'center';
+  draw.textBaseline = 'middle';
+  draw.fillStyle = '#23282e';
+  draw.fillText(person.name, canvas.width / 2, canvas.height * 0.53);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+// A desk nameplate: one wedge of cream ceramic, like the lamp and the plant
+// pot, with the name on its sloping front.
+export function createNameplate() {
+  const width = 0.25;
+  const height = 0.05;
+  const bottomFront = 0.021;
+  const topFront = -0.004;
+  const bevel = 0.0015;
+
+  const profile = new THREE.Shape();
+  profile.moveTo(-0.021, 0);
+  profile.lineTo(bottomFront, 0);
+  profile.lineTo(topFront, height);
+  profile.lineTo(-0.012, height);
+  const wedge = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(profile, {
+      depth: width, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3,
+    })
+      .translate(0, bevel, -width / 2)
+      .rotateY(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: CERAMIC, roughness: 0.35 }),
+  );
+
+  const slope = bottomFront - topFront;
+  const faceWidth = width - 0.004;
+  const faceHeight = Math.hypot(slope, height) - 0.004;
+  const face = new THREE.Mesh(
+    new THREE.PlaneGeometry(faceWidth, faceHeight),
+    new THREE.MeshStandardMaterial({
+      map: drawNameplate(faceWidth, faceHeight),
+      roughness: 0.35,
+    }),
+  );
+  const tilt = Math.atan2(slope, height);
+  const lift = bevel + 0.0003; // just in front of the wedge
+  face.rotation.x = -tilt;
+  face.position.set(
+    0,
+    height / 2 + bevel + Math.sin(tilt) * lift,
+    (bottomFront + topFront) / 2 + Math.cos(tilt) * lift,
+  );
+
+  const nameplate = new THREE.Group();
+  nameplate.add(createContactShadow(width, 0.042), wedge, face);
+  return nameplate;
 }

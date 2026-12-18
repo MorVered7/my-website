@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { desktopScale, ICON, TASKBAR_HEIGHT } from '../desktop/look.js';
-import { programs } from '../desktop/programs.js';
+import { desktopPrograms } from '../desktop/programs.js';
 import starIcon from '../desktop/icons/star.svg';
 
 // Black border around the picture, as a fraction of the picture's size.
@@ -33,7 +33,7 @@ async function drawDesktop(draw, width, height) {
   const font = '11px "Pixelated MS Sans Serif"';
   const [star, ...icons] = await Promise.all([
     loadImage(starIcon),
-    ...programs.map(({ icon }) => loadImage(icon)),
+    ...desktopPrograms.map(({ icon }) => loadImage(icon)),
     document.fonts.load(font).catch(() => {}), // the fallback font is fine here
   ]);
 
@@ -41,7 +41,7 @@ async function drawDesktop(draw, width, height) {
   draw.font = `${font}, Arial`;
   draw.textAlign = 'center';
   draw.fillStyle = '#ffffff';
-  programs.forEach(({ name }, i) => {
+  desktopPrograms.forEach(({ name }, i) => {
     const middle = ICON.left + ICON.width / 2;
     const top = ICON.top + i * ICON.height + 4;
     draw.drawImage(icons[i], middle - ICON.size / 2, top, ICON.size, ICON.size);

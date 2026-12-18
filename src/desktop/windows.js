@@ -1,3 +1,5 @@
+import { escapeHtml } from '../content-html.js';
+
 // Opens, moves, stacks, minimizes and closes the windows on the retro desktop.
 
 const TITLE_BAR = 24; // always kept inside the desktop
@@ -109,14 +111,15 @@ export function createWindowManager({ area, getScale, onChange }) {
     element.innerHTML = `
       <div class="title-bar">
         <img src="${program.icon}" alt="" draggable="false" />
-        <div class="title-bar-text" id="window-${program.id}">${program.name}</div>
+        <div class="title-bar-text" id="window-${program.id}">${escapeHtml(program.name)}</div>
         <div class="title-bar-controls">
           <button type="button" aria-label="Minimize"></button>
           <button type="button" aria-label="Maximize"></button>
           <button type="button" aria-label="Close"></button>
         </div>
       </div>
-      <div class="window-body">${program.content}</div>
+      ${program.toolbar ? `<div class="toolbar">${program.toolbar}</div>` : ''}
+      <div class="window-body ${program.className ?? ''}">${program.content}</div>
     `;
     const [minimizeButton, maximizeButton, closeButton] = element.querySelectorAll(
       '.title-bar-controls button',

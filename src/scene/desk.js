@@ -6,6 +6,7 @@ import {
   createCamera,
   createIcedMatcha,
   createMiniSkis,
+  createNameplate,
   createPostcards,
   createTrailMap,
 } from './keepsakes.js';
@@ -27,12 +28,13 @@ const CLUTTER = [
   { name: 'lamp', at: [0.6, TOP, -0.2] },
   { name: 'plant', at: [-0.37, TOP, -0.2], turn: 30 },
   { name: 'chair', at: [-0.2, 0, 0.6], turn: 200 },
+  { name: 'nameplate', at: [-0.58, TOP, 0.315], turn: 24, create: createNameplate },
   // Travel, photography and skiing
   { name: 'postcards', at: [0.57, TOP, 0.22], create: createPostcards },
   { name: 'camera', at: [0.55, TOP, 0.03], turn: 10, create: createCamera },
   { name: 'camel', at: [-0.35, TOP, -0.02], turn: 14, scale: 0.8 },
   { name: 'globe', at: [-0.6, TOP, -0.2], turn: 0 },
-  { name: 'trail-map', at: [-0.59, TOP, 0.225], turn: 8, create: createTrailMap },
+  { name: 'trail-map', at: [-0.59, TOP, 0.085], turn: 8, create: createTrailMap },
   { name: 'mini-skis', at: [0.73, TOP, -0.02], turn: 14, create: createMiniSkis },
 ];
 

@@ -2,7 +2,7 @@
 // both look the same. Keep them in step with desktop.css.
 export const SYSTEM_NAME = 'Stargazer 98';
 export const TASKBAR_HEIGHT = 30;
-export const ICON = { size: 32, left: 8, top: 8, width: 84, height: 72 };
+export const ICON = { size: 32, left: 4, top: 8, width: 96, height: 72 };
 
 // The desktop is drawn at about this size and then enlarged to fill the
 // monitor, the way old computers had few, large pixels.

@@ -1,20 +1,36 @@
 import { createDeskScene } from './scene/scene.js';
 import { createDesktop } from './desktop/desktop.js';
 
+const corner = document.querySelector('#corner');
 const useComputerButton = document.querySelector('#use-computer');
-let enteredByKeyboard = false;
+let enteredWithButton = false;
+
+if (window.matchMedia('(pointer: coarse)').matches) {
+  useComputerButton.textContent = 'Tap the computer';
+}
 
 const desktop = createDesktop({ onShutDown: leaveComputer });
 
 export const deskScene = await createDeskScene(document.querySelector('#app'), {
+  onDepart() {
+    corner.inert = true;
+    useComputerButton.disabled = true;
+    useComputerButton.classList.add('used');
+  },
   onArrive: desktop.show,
   onScreenMove: desktop.place,
   onReturn() {
+    corner.inert = false;
     useComputerButton.disabled = false;
     // Put keyboard visitors back where they started.
-    if (enteredByKeyboard) useComputerButton.focus();
-    enteredByKeyboard = false;
+    if (enteredWithButton) useComputerButton.focus();
+    enteredWithButton = false;
   },
+}).catch((error) => {
+  // No 3D on this device, or the desk didn't load: show the plain page instead.
+  console.error(error);
+  window.location.replace('plain.html');
+  return new Promise(() => {}); // stop here while the other page loads
 });
 
 function leaveComputer() {
@@ -23,8 +39,7 @@ function leaveComputer() {
 }
 
 useComputerButton.addEventListener('click', () => {
-  enteredByKeyboard = true;
-  useComputerButton.disabled = true;
+  enteredWithButton = true;
   deskScene.enterComputer();
 });
 

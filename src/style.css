@@ -39,12 +39,51 @@ body {
   cursor: grabbing;
 }
 
-/* Keyboard way into the computer. Only visible once focused with Tab. */
+/* Who this is, for visitors in a hurry. Hidden while the computer is open. */
+#corner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 20px 24px;
+  color: #f3ead9;
+  font: 16px/1.4 system-ui, sans-serif;
+  text-shadow: 0 1px 6px var(--night);
+  pointer-events: none; /* dragging the desk works through the text */
+}
+
+#corner h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+#corner p {
+  margin: 4px 0 10px;
+  color: #c3c8ce;
+}
+
+#corner nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+#corner a {
+  padding: 4px 0;
+  color: #ffd9a0;
+  text-underline-offset: 4px;
+  pointer-events: auto;
+}
+
+/* Points out the computer, and is the keyboard's way in. After the first visit
+   it only shows up when reached with Tab. */
 #use-computer {
   position: fixed;
-  top: 16px;
-  left: 16px;
-  padding: 10px 16px;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 1;
+  padding: 10px 18px;
   border: 0;
   border-radius: 6px;
   background: #ffd9a0;
@@ -52,10 +91,28 @@ body {
   font: 600 16px system-ui, sans-serif;
   text-shadow: none;
   box-shadow: none;
-  z-index: 1; /* stays above the desk while it fades in */
+  transform: translateX(-50%);
+  cursor: pointer;
 }
 
-#use-computer:not(:focus-visible) {
+#corner,
+#use-computer {
+  transition: opacity 0.4s;
+}
+
+#use-computer:disabled,
+#use-computer.used:not(:focus-visible),
+#corner[inert] {
   opacity: 0;
   pointer-events: none;
+}
+
+#corner[inert] a {
+  pointer-events: none;
+}
+
+#corner a:focus-visible,
+#use-computer:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }

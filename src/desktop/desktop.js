@@ -1,6 +1,7 @@
 import './desktop.css';
 import { desktopScale } from './look.js';
-import { programs } from './programs.js';
+import { escapeHtml } from '../content-html.js';
+import { desktopPrograms, programs } from './programs.js';
 import { createTaskbar } from './taskbar.js';
 import { createWindowManager } from './windows.js';
 
@@ -10,9 +11,9 @@ const HINT_SECONDS = 4;
 function createIcons({ onOpen }) {
   const list = document.createElement('ul');
   list.className = 'icons';
-  list.innerHTML = programs.map(({ id, name, icon }) => `
+  list.innerHTML = desktopPrograms.map(({ id, name, icon }) => `
     <li><button type="button" data-program="${id}">
-      <img src="${icon}" alt="" draggable="false" /><span>${name}</span>
+      <img src="${icon}" alt="" draggable="false" /><span>${escapeHtml(name)}</span>
     </button></li>
   `).join('');
 

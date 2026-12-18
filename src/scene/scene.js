@@ -50,11 +50,12 @@ function addNightLights(scene, renderer) {
   scene.add(moon);
 }
 
+// onDepart(): the visitor opened the computer and the camera starts moving.
 // onArrive(rect): the camera reached the computer. rect is where its screen
 //   sits inside the container, in pixels.
 // onScreenMove(rect): the window was resized, so that spot changed.
 // onReturn(): the camera is back at the desk.
-export async function createDeskScene(container, { onArrive, onScreenMove, onReturn }) {
+export async function createDeskScene(container, { onDepart, onArrive, onScreenMove, onReturn }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -123,13 +124,19 @@ export async function createDeskScene(container, { onArrive, onScreenMove, onRet
   resize();
   renderer.domElement.classList.add('ready');
 
+  function enterComputer() {
+    if (!flight.atDesk) return;
+    flight.enter();
+    onDepart();
+  }
+
   onObjectClick({
     canvas: renderer.domElement,
     camera,
     root: desk,
     target: desk.getObjectByName('computer'),
     isEnabled: () => flight.atDesk,
-    onClick: () => flight.enter(),
+    onClick: enterComputer,
   });
 
   let previousTime = 0;
@@ -164,7 +171,7 @@ export async function createDeskScene(container, { onArrive, onScreenMove, onRet
 
   return {
     scene, camera, controls, desk, renderer, flight,
-    enterComputer: () => flight.enter(),
+    enterComputer,
     leaveComputer: () => flight.leave(),
   };
 }

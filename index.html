@@ -4,13 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#05080d" />
+    <meta name="description" content="{{role}}" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/src/style.css" />
-    <title>My Website</title>
+    <title>{{name}}</title>
   </head>
   <body>
     <main id="app">
-      <button id="use-computer" type="button" disabled>Use the computer</button>
+      <header id="corner">
+        <h1>{{name}}</h1>
+        <p>{{role}}</p>
+        <nav aria-label="Shortcuts">{{cornerLinks}}</nav>
+      </header>
+      <button id="use-computer" type="button" disabled>Click the computer</button>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>

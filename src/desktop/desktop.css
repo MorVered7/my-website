@@ -56,7 +56,7 @@
 /* Icons. Sizes match ICON in look.js. */
 .icons {
   position: absolute;
-  inset: 8px auto 0 8px;
+  inset: 8px auto 0 4px;
   display: flex;
   flex-flow: column wrap;
   align-content: flex-start;
@@ -67,7 +67,7 @@
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  width: 84px;
+  width: 96px;
   height: 72px;
   min-width: 0;
   padding: 4px 2px;
@@ -104,7 +104,7 @@
 
 .hint {
   position: absolute;
-  left: 92px;
+  left: 102px;
   padding: 3px 6px;
   border: 1px solid #000;
   background: #ffffe1;
@@ -162,8 +162,98 @@
   -webkit-user-select: text;
 }
 
+/* What's inside the windows. The HTML comes from content-html.js. */
 .window-body p {
   margin: 0 0 1em;
+}
+
+.window-body > :last-child {
+  margin-bottom: 0;
+}
+
+.window-body h3 {
+  margin: 1.2em 0 0.4em;
+  font-size: 15px;
+}
+
+.window-body > :first-child {
+  margin-top: 0;
+}
+
+.window-body.project h3 {
+  margin-bottom: 0;
+  font-size: 18px;
+}
+
+.window-body a {
+  color: #0000c8;
+}
+
+#desktop .window-body ul {
+  margin: 0 0 1em;
+  padding-left: 18px;
+  list-style: square;
+  overflow-wrap: anywhere;
+}
+
+#desktop .window-body .picture {
+  width: 100%;
+  height: auto;
+  border: 1px solid #808080;
+}
+
+.facts {
+  margin: 10px 0;
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+}
+
+.facts dt,
+.when {
+  color: #5a5a5a;
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.window-body .entry {
+  margin-bottom: 1em;
+}
+
+.window-body .entry p {
+  margin-bottom: 2px;
+}
+
+.workspace .notepad {
+  font: 14px/1.5 'Courier New', Courier, monospace;
+}
+
+.toolbar {
+  padding: 5px 2px 2px;
+}
+
+.retro-button {
+  display: inline-block;
+  padding: 6px 12px;
+  color: #000;
+  text-decoration: none;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff,
+    inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+}
+
+.retro-button:active {
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a,
+    inset -2px -2px #dfdfdf, inset 2px 2px #808080;
+}
+
+.retro-button:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
 }
 
 /* Taskbar. Its height matches TASKBAR_HEIGHT in look.js. */

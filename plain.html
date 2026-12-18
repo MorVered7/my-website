@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="{{role}}" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/plain.css" />
+    <title>{{name}}</title>
+  </head>
+  <body>
+    <header>
+      <h1>{{name}}</h1>
+      <p>{{role}}</p>
+      <nav aria-label="On this page">
+        <a href="#projects">Projects</a>
+        <a href="#resume">Resume</a>
+        <a href="#contact">Contact</a>
+        <a href="./">3D version</a>
+      </nav>
+    </header>
+    <main>
+      <section aria-label="About">{{about}}</section>
+      <section id="projects">
+        <h2>Projects</h2>
+        {{projects}}
+      </section>
+      <section id="resume">
+        <h2>Resume</h2>
+        <p>{{resumeDownload}}</p>
+        {{resume}}
+      </section>
+      <section id="contact">
+        <h2>Contact</h2>
+        {{contact}}
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,76 @@
+import { about, person, projects, resume } from './content.js';
+
+// Turns content.js into HTML. The retro windows and the plain page share these,
+// so they always say the same thing.
+
+const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+export const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (each) => ESCAPES[each]);
+
+const paragraphs = (texts) => texts.map((text) => `<p>${escapeHtml(text)}</p>`).join('');
+
+// Other sites open in a new tab, so visitors don't lose the desk.
+export const outsideLink = (label, url) => (
+  `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`
+);
+
+const emailLink = (label) => `<a href="mailto:${escapeHtml(person.email)}">${escapeHtml(label)}</a>`;
+
+export const resumeLink = (label, className = '') => {
+  const fileName = `${person.name} Resume.pdf`.replaceAll(' ', '-');
+  return `<a class="${className}" href="${person.resumeFile}" download="${escapeHtml(fileName)}">${label}</a>`;
+};
+
+export const aboutHtml = () => paragraphs(about);
+
+export function projectHtml({ name, summary, facts, picture, story, links }) {
+  const factRows = Object.entries(facts).map(([label, value]) => (
+    `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`
+  ));
+  return `
+    <h3>${escapeHtml(name)}</h3>
+    <p class="summary">${escapeHtml(summary)}</p>
+    ${picture ? `<img class="picture" src="${picture.file}" alt="${escapeHtml(picture.description)}" width="640" height="360" loading="lazy" />` : ''}
+    <dl class="facts">${factRows.join('')}</dl>
+    ${paragraphs(story)}
+    ${links.length ? `<p>${links.map(({ label, url }) => outsideLink(label, url)).join(' ')}</p>` : ''}
+  `;
+}
+
+export const resumeHtml = () => resume.map(({ heading, entries }) => `
+  <h3>${escapeHtml(heading)}</h3>
+  ${entries.map(({ title, when = '', text = '', points = [] }) => `
+    <div class="entry">
+      <p><strong>${escapeHtml(title)}</strong> <span class="when">${escapeHtml(when)}</span></p>
+      ${text ? `<p>${escapeHtml(text)}</p>` : ''}
+      ${points.length ? `<ul>${points.map((point) => `<li>${escapeHtml(point)}</li>`).join('')}</ul>` : ''}
+    </div>
+  `).join('')}
+`).join('');
+
+export const contactHtml = () => `
+  <dl class="facts">
+    <div><dt>Location</dt><dd>${escapeHtml(person.location)}</dd></div>
+    <div><dt>Email</dt><dd>${emailLink(person.email)}</dd></div>
+    ${person.links.map(({ label, url }) => (
+      `<div><dt>${escapeHtml(label)}</dt><dd>${outsideLink(url.replace(/^https?:\/\/(www\.)?|\/$/g, ''), url)}</dd></div>`
+    )).join('')}
+  </dl>
+`;
+
+// Pieces for index.html and plain.html, put in by vite.config.js. Being part of
+// the page itself, they show up before any script or 3D model has loaded.
+export const pageParts = {
+  name: () => escapeHtml(person.name),
+  role: () => escapeHtml(person.role),
+  cornerLinks: () => [
+    `<a href="${person.resumeFile}" target="_blank">Resume</a>`,
+    emailLink('Email'),
+    ...person.links.slice(0, 1).map(({ label, url }) => outsideLink(label, url)),
+    '<a href="plain.html">Simple version</a>',
+  ].join('\n'),
+  about: aboutHtml,
+  projects: () => projects.map((project) => `<article>${projectHtml(project)}</article>`).join(''),
+  resume: resumeHtml,
+  resumeDownload: () => resumeLink('Download as PDF', 'button'),
+  contact: contactHtml,
+};

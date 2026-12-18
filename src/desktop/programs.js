@@ -1,59 +1,62 @@
+import { projects } from '../content.js';
+import {
+  aboutHtml, contactHtml, projectHtml, resumeHtml, resumeLink,
+} from '../content-html.js';
+import { creditsHtml } from './credits.js';
 import folderIcon from './icons/folder.svg';
 import resumeIcon from './icons/resume.svg';
 import aboutIcon from './icons/about.svg';
 import contactIcon from './icons/contact.svg';
+import creditsIcon from './icons/credits.svg';
 
-const placeholder = (text) => `<p>${text}</p>`;
-
-// Everything on the desktop, in order. Each entry gets an icon, a line in the
-// Start menu and a window. The contents are stand-ins until step 6.
+// Everything that opens in a window, in order. The words come from content.js.
+// className picks a style from desktop.css, and toolbar is an optional strip of
+// buttons above the content.
 export const programs = [
-  {
-    id: 'project-one',
-    name: 'Project One',
+  ...projects.map((project) => ({
+    id: project.id,
+    name: project.name,
     icon: folderIcon,
-    width: 360,
-    height: 240,
-    content: placeholder('The first project will go here.'),
-  },
-  {
-    id: 'project-two',
-    name: 'Project Two',
-    icon: folderIcon,
-    width: 360,
-    height: 240,
-    content: placeholder('The second project will go here.'),
-  },
-  {
-    id: 'project-three',
-    name: 'Project Three',
-    icon: folderIcon,
-    width: 360,
-    height: 240,
-    content: placeholder('The third project will go here.'),
-  },
+    width: 420,
+    height: 400,
+    className: 'project',
+    content: projectHtml(project),
+  })),
   {
     id: 'resume',
     name: 'Resume',
     icon: resumeIcon,
-    width: 400,
-    height: 340,
-    content: placeholder('The resume will go here, with a download button.'),
+    width: 440,
+    height: 420,
+    toolbar: resumeLink('Download PDF', 'retro-button'),
+    content: resumeHtml(),
   },
   {
     id: 'about',
     name: 'About Me',
     icon: aboutIcon,
-    width: 340,
-    height: 260,
-    content: placeholder('A few words about me will go here.'),
+    width: 400,
+    height: 350,
+    className: 'notepad',
+    content: aboutHtml(),
   },
   {
     id: 'contact',
     name: 'Contact',
     icon: contactIcon,
-    width: 320,
-    height: 200,
-    content: placeholder('Email and social links will go here.'),
+    width: 340,
+    height: 190,
+    content: contactHtml(),
+  },
+  {
+    id: 'credits',
+    name: 'Credits',
+    icon: creditsIcon,
+    width: 440,
+    height: 360,
+    content: creditsHtml(),
+    startMenuOnly: true,
   },
 ];
+
+export const desktopPrograms = programs.filter(({ startMenuOnly }) => !startMenuOnly);
