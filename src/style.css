@@ -198,3 +198,30 @@ body {
 @media (prefers-reduced-motion: reduce) {
   #loading { animation: none; }
 }
+
+/* The fast path: a real Resume button and a quick-view link, so nobody has to
+   figure out the 3D desk to get what they came for. */
+#corner nav {
+  align-items: center;
+}
+
+#corner a.corner-button {
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: #ffd9a0;
+  color: #2a1c10;
+  font-weight: 600;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+#corner a.corner-button:hover {
+  background: #ffe6bf;
+}
+
+#corner a.quick-view {
+  display: inline-block;
+  margin-top: 10px;
+  color: #c3c8ce;
+  font-size: 14px;
+}

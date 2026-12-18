@@ -102,15 +102,6 @@
   filter: brightness(0.6) sepia(1) hue-rotate(190deg) saturate(2.5);
 }
 
-.hint {
-  position: absolute;
-  left: 102px;
-  padding: 3px 6px;
-  border: 1px solid #000;
-  background: #ffffe1;
-  transform: translateY(-50%);
-}
-
 /* Windows */
 .workspace .window {
   position: absolute;

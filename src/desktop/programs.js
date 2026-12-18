@@ -1,6 +1,6 @@
 import { projects } from '../content.js';
 import {
-  aboutHtml, contactHtml, projectHtml, resumePdfHtml, resumeLink,
+  aboutHtml, contactHtml, projectHtml, resumePdfHtml, resumeLink, welcomeHtml,
 } from '../content-html.js';
 import { creditsHtml } from './credits.js';
 import { ctfPrograms } from './ctf.js';
@@ -49,6 +49,16 @@ export const programs = [
     width: 340,
     height: 190,
     content: contactHtml(),
+  },
+  {
+    id: 'welcome',
+    name: 'Welcome.txt',
+    icon: aboutIcon,
+    width: 440,
+    height: 370,
+    className: 'notepad',
+    content: welcomeHtml(),
+    startMenuOnly: true, // opens by itself on the first visit
   },
   {
     id: 'credits',

@@ -5,9 +5,6 @@ import { desktopPrograms, programs, startMenuPrograms } from './programs.js';
 import { createTaskbar } from './taskbar.js';
 import { createWindowManager } from './windows.js';
 
-const HINT_DELAY = 600; // long enough to tell one click from a double-click
-const HINT_SECONDS = 4;
-
 function createIcons({ onOpen }) {
   const list = document.createElement('ul');
   list.className = 'icons';
@@ -17,54 +14,15 @@ function createIcons({ onOpen }) {
     </button></li>
   `).join('');
 
-  // Not everyone remembers double-clicking, so one click brings up a reminder.
-  const hint = document.createElement('div');
-  hint.className = 'hint';
-  hint.setAttribute('role', 'status');
-  hint.hidden = true;
-  let hintTimer;
-  let knowsHow = false;
-
-  function showHint(button) {
-    hint.textContent = 'Double-click to open';
-    hint.style.top = `${button.offsetTop + button.offsetHeight / 2}px`;
-    hint.hidden = false;
-    hintTimer = setTimeout(hideHint, HINT_SECONDS * 1000);
-  }
-
-  function hideHint() {
-    clearTimeout(hintTimer);
-    hint.hidden = true;
-  }
-
-  function open(button) {
-    knowsHow = true;
-    hideHint();
-    onOpen(programs.find(({ id }) => id === button.dataset.program));
-  }
-
-  let pointerType = 'mouse';
-  list.addEventListener('pointerdown', (event) => {
-    pointerType = event.pointerType;
-  });
+  // One click opens, like the web, not two like 1998: visitors shouldn't need
+  // to know the old rules to see the projects.
   list.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
-    button.focus({ preventScroll: true }); // Safari doesn't do this by itself
-    // A tap or the Enter key opens right away. (detail is 0 for keys.)
-    if (event.detail === 0 || pointerType !== 'mouse') {
-      open(button);
-    } else if (!knowsHow) {
-      hideHint();
-      hintTimer = setTimeout(showHint, HINT_DELAY, button);
-    }
-  });
-  list.addEventListener('dblclick', (event) => {
-    const button = event.target.closest('button');
-    if (button && pointerType === 'mouse') open(button);
+    onOpen(programs.find(({ id }) => id === button.dataset.program));
   });
 
-  return { list, hint, hideHint };
+  return { list };
 }
 
 // The retro desktop: ordinary HTML placed exactly over the 3D computer's screen.
@@ -79,6 +37,7 @@ export function createDesktop({ onShutDown }) {
   workspace.className = 'workspace';
 
   let scale = 1;
+  let welcomed = false;
   const windows = createWindowManager({
     area: workspace,
     programs,
@@ -96,7 +55,7 @@ export function createDesktop({ onShutDown }) {
   });
   const icons = createIcons({ onOpen: windows.open });
 
-  workspace.append(icons.list, icons.hint);
+  workspace.append(icons.list);
   element.append(workspace, taskbar.element);
   document.body.append(element);
 
@@ -125,10 +84,14 @@ export function createDesktop({ onShutDown }) {
       element.inert = false;
       element.classList.add('open');
       element.focus({ preventScroll: true });
+      // First visit: say hello and point the way.
+      if (!welcomed) {
+        welcomed = true;
+        windows.open(programs.find(({ id }) => id === 'welcome'));
+      }
     },
     hide() {
       taskbar.closeMenu();
-      icons.hideHint();
       element.classList.remove('open');
       element.inert = true;
     },

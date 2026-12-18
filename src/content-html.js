@@ -64,16 +64,26 @@ export const contactHtml = () => `
   </dl>
 `;
 
+export const welcomeHtml = () => `
+  <p>Hi, I'm ${escapeHtml(person.name.split(' ')[0])}. Welcome to my computer.</p>
+  <p>The hardware is from 1998. The work on it is from this decade.</p>
+  <p>&gt; Folders on the left are my projects. One click opens them.<br>
+  &gt; Want the short version? ${resumeLink('Download my resume')}<br>
+  &gt; Say hi: ${emailLink(person.email)}</p>
+  <p>P.S. Something on this desk doesn't quite close.</p>
+`;
+
 // Pieces for index.html and plain.html, put in by vite.config.js. Being part of
 // the page itself, they show up before any script or 3D model has loaded.
 export const pageParts = {
   name: () => escapeHtml(person.name),
   role: () => escapeHtml(person.role),
+  // The fast path for visitors in a hurry: everything without touching the 3D.
   cornerLinks: () => [
-    `<a href="${person.resumeFile}" target="_blank">Resume</a>`,
+    `<a class="corner-button" href="${person.resumeFile}" target="_blank">Resume</a>`,
+    '<a href="plain.html#projects">Projects</a>',
     emailLink('Email'),
     ...person.links.slice(0, 1).map(({ label, url }) => outsideLink(label, url)),
-    '<a href="plain.html">Simple version</a>',
   ].join('\n'),
   about: aboutHtml,
   projects: () => projects.map((project) => `<article>${projectHtml(project)}</article>`).join(''),
