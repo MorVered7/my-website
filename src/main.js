@@ -56,3 +56,4 @@ window.addEventListener('keydown', (event) => {
 
 // The button starts disabled in index.html because the desk takes a moment to load.
 useComputerButton.disabled = false;
+document.querySelector('#loading').remove();

@@ -178,3 +178,23 @@ body {
   line-height: 1.6;
   cursor: pointer;
 }
+
+/* Shown until the 3D desk is ready, so a slow load doesn't look broken. */
+#loading {
+  position: absolute;
+  inset: 50% 0 auto;
+  margin: 0;
+  color: #f3e6c8;
+  font: 16px/1.4 system-ui, sans-serif;
+  text-align: center;
+  letter-spacing: 0.04em;
+  animation: loading-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes loading-pulse {
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #loading { animation: none; }
+}
