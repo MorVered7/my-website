@@ -31,7 +31,7 @@ body {
   opacity: 1;
 }
 
-#app canvas.over-computer {
+#app canvas.clickable {
   cursor: pointer;
 }
 
@@ -115,4 +115,66 @@ body {
 #use-computer:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
+}
+
+/* Paper notes found on the desk (the capture-the-flag puzzle) */
+#note {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(3 6 10 / 0.55);
+}
+
+#note[hidden] {
+  display: none;
+}
+
+#note .paper {
+  width: min(360px, 100%);
+  padding: 22px 26px 18px;
+  background: repeating-linear-gradient(#f6f2e6 0 31px, #c9d6e6 31px 32px);
+  color: #1d1a16;
+  font: 17px/32px 'Lucida Console', Monaco, Consolas, monospace;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.5);
+  transform: rotate(-1.5deg);
+  outline: none;
+}
+
+#note .paper.postcard {
+  background: #f4efe2;
+  border: 1px solid #d8ccb0;
+  transform: rotate(1.5deg);
+}
+
+#note h2 {
+  margin: 0 0 8px;
+  color: #b3261e;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+#note p {
+  margin: 0 0 8px;
+}
+
+#note .scrawl {
+  margin: 6px 0 14px;
+  font: 700 34px/1.2 'Comic Sans MS', 'Marker Felt', cursive;
+  letter-spacing: 0.12em;
+  color: #24407a;
+}
+
+#note .note-close {
+  margin-top: 6px;
+  padding: 4px 12px;
+  border: 1px solid #1d1a16;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  cursor: pointer;
 }

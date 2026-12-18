@@ -1,5 +1,6 @@
 import { createDeskScene } from './scene/scene.js';
 import { createDesktop } from './desktop/desktop.js';
+import { createNotes } from './notes.js';
 
 const corner = document.querySelector('#corner');
 const useComputerButton = document.querySelector('#use-computer');
@@ -10,6 +11,7 @@ if (window.matchMedia('(pointer: coarse)').matches) {
 }
 
 const desktop = createDesktop({ onShutDown: leaveComputer });
+const notes = createNotes();
 
 export const deskScene = await createDeskScene(document.querySelector('#app'), {
   onDepart() {
@@ -19,6 +21,7 @@ export const deskScene = await createDeskScene(document.querySelector('#app'), {
   },
   onArrive: desktop.show,
   onScreenMove: desktop.place,
+  onNote: notes.open,
   onReturn() {
     corner.inert = false;
     useComputerButton.disabled = false;
@@ -39,13 +42,15 @@ function leaveComputer() {
 }
 
 useComputerButton.addEventListener('click', () => {
+  notes.close();
   enteredWithButton = true;
   deskScene.enterComputer();
 });
 
 window.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
-  // With the Start menu open, Esc only closes the menu.
+  // With a note or the Start menu open, Esc only closes that.
+  if (notes.close()) return;
   if (!desktop.closeMenu()) leaveComputer();
 });
 

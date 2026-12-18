@@ -12,7 +12,8 @@ const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 // area: the element that holds the windows.
 // getScale(): how much the desktop is enlarged on the visitor's screen.
 // onChange(): a window opened, closed, or changed state.
-export function createWindowManager({ area, getScale, onChange }) {
+// programs: every program, so one window can open another by id.
+export function createWindowManager({ area, programs, getScale, onChange }) {
   const open = []; // in the order they were opened
   let active = null;
   let topLayer = 0;
@@ -73,6 +74,10 @@ export function createWindowManager({ area, getScale, onChange }) {
     open.splice(open.indexOf(item), 1);
     item.element.remove();
     activateTopmost();
+  }
+
+  function openProgram(program) {
+    focus(open.find((item) => item.program === program) ?? create(program));
   }
 
   function makeDraggable(item) {
@@ -140,6 +145,11 @@ export function createWindowManager({ area, getScale, onChange }) {
     maximizeButton.addEventListener('click', () => toggleMaximized(item));
     closeButton.addEventListener('click', () => close(item));
     makeDraggable(item);
+    // Interactive programs wire up their own content.
+    program.setup?.(element.querySelector('.window-body'), {
+      open: (id) => openProgram(programs.find((each) => each.id === id)),
+      close: () => close(item),
+    });
 
     // Small desktops get smaller windows, fully in view.
     const { width, height } = areaSize();
@@ -170,9 +180,7 @@ export function createWindowManager({ area, getScale, onChange }) {
     })),
 
     // A program has one window: opening it again brings that window forward.
-    open(program) {
-      focus(open.find((item) => item.program === program) ?? create(program));
-    },
+    open: openProgram,
 
     // What a click on a taskbar button does.
     toggle(id) {

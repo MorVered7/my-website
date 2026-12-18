@@ -3,16 +3,18 @@ import * as THREE from 'three';
 // A press that travels farther than this (in pixels) is a drag, not a click.
 const DRAG_THRESHOLD = 6;
 
-// Calls onClick when the visitor clicks or taps target, and shows a pointer
-// cursor over it. Anything in root that is in front of target blocks the click.
-export function onObjectClick({ canvas, camera, root, target, isEnabled, onClick }) {
+// Makes objects in root clickable. targets is a list of
+// { object, isEnabled(), onClick() }. A click goes to the nearest object hit;
+// if a target sits inside another (a note inside a drawer), the inner one wins.
+// Shows a pointer cursor over anything clickable.
+export function onObjectClick({ canvas, camera, root, targets }) {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const activePointers = new Set();
   let start = { x: 0, y: 0 };
   let dragged = false;
 
-  function isOverTarget(event) {
+  function targetAt(event) {
     const rect = canvas.getBoundingClientRect();
     pointer.set(
       ((event.clientX - rect.left) / rect.width) * 2 - 1,
@@ -20,8 +22,12 @@ export function onObjectClick({ canvas, camera, root, target, isEnabled, onClick
     );
     raycaster.setFromCamera(pointer, camera);
     let object = raycaster.intersectObject(root)[0]?.object;
-    while (object && object !== target) object = object.parent;
-    return Boolean(object);
+    while (object) {
+      const target = targets.find((each) => each.object === object);
+      if (target) return target.isEnabled() ? target : null;
+      object = object.parent;
+    }
+    return null;
   }
 
   canvas.addEventListener('pointerdown', (event) => {
@@ -36,7 +42,7 @@ export function onObjectClick({ canvas, camera, root, target, isEnabled, onClick
       const distance = Math.hypot(event.clientX - start.x, event.clientY - start.y);
       if (distance > DRAG_THRESHOLD) dragged = true;
     } else if (event.pointerType === 'mouse') {
-      canvas.classList.toggle('over-computer', isEnabled() && isOverTarget(event));
+      canvas.classList.toggle('clickable', Boolean(targetAt(event)));
     }
   });
 
@@ -45,8 +51,10 @@ export function onObjectClick({ canvas, camera, root, target, isEnabled, onClick
   }
 
   canvas.addEventListener('click', (event) => {
-    if (dragged || !isEnabled() || !isOverTarget(event)) return;
-    canvas.classList.remove('over-computer');
-    onClick();
+    if (dragged) return;
+    const target = targetAt(event);
+    if (!target) return;
+    canvas.classList.remove('clickable');
+    target.onClick();
   });
 }

@@ -3,6 +3,7 @@ import {
   aboutHtml, contactHtml, projectHtml, resumePdfHtml, resumeLink,
 } from '../content-html.js';
 import { creditsHtml } from './credits.js';
+import { ctfPrograms } from './ctf.js';
 import folderIcon from './icons/folder.svg';
 import resumeIcon from './icons/resume.svg';
 import aboutIcon from './icons/about.svg';
@@ -58,6 +59,10 @@ export const programs = [
     content: creditsHtml(),
     startMenuOnly: true,
   },
+  // The hidden capture-the-flag puzzle. hidden programs never get an icon or
+  // a Start menu entry; something else opens them.
+  ...ctfPrograms,
 ];
 
-export const desktopPrograms = programs.filter(({ startMenuOnly }) => !startMenuOnly);
+export const desktopPrograms = programs.filter(({ startMenuOnly, hidden }) => !startMenuOnly && !hidden);
+export const startMenuPrograms = programs.filter(({ hidden }) => !hidden);

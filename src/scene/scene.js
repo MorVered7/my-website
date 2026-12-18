@@ -5,6 +5,7 @@ import { loadDesk } from './desk.js';
 import { addSpace } from './space.js';
 import { createFlight, FIELD_OF_VIEW } from './flight.js';
 import { onObjectClick } from './click.js';
+import { DRAWER_CRACKED, DRAWER_OPEN } from './table.js';
 
 const START_DIRECTION = new THREE.Vector3(0.55, 0.42, 1).normalize();
 
@@ -55,7 +56,11 @@ function addNightLights(scene, renderer) {
 //   sits inside the container, in pixels.
 // onScreenMove(rect): the window was resized, so that spot changed.
 // onReturn(): the camera is back at the desk.
-export async function createDeskScene(container, { onDepart, onArrive, onScreenMove, onReturn }) {
+// onNote(name): the visitor found a hidden note on the desk ('drawer' or
+//   'postcard'), part of the capture-the-flag puzzle.
+export async function createDeskScene(container, {
+  onDepart, onArrive, onScreenMove, onReturn, onNote,
+}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -130,13 +135,33 @@ export async function createDeskScene(container, { onDepart, onArrive, onScreenM
     onDepart();
   }
 
+  const drawer = desk.getObjectByName('drawer');
+  const atDesk = () => flight.atDesk;
+  const isDrawerOpen = () => drawer.userData.target === DRAWER_OPEN;
   onObjectClick({
     canvas: renderer.domElement,
     camera,
     root: desk,
-    target: desk.getObjectByName('computer'),
-    isEnabled: () => flight.atDesk,
-    onClick: enterComputer,
+    targets: [
+      { object: desk.getObjectByName('computer'), isEnabled: atDesk, onClick: enterComputer },
+      {
+        object: drawer,
+        isEnabled: atDesk,
+        onClick() {
+          drawer.userData.target = isDrawerOpen() ? DRAWER_CRACKED : DRAWER_OPEN;
+        },
+      },
+      {
+        object: desk.getObjectByName('drawer-note'),
+        isEnabled: () => atDesk() && isDrawerOpen(),
+        onClick: () => onNote('drawer'),
+      },
+      {
+        object: desk.getObjectByName('postcards'),
+        isEnabled: atDesk,
+        onClick: () => onNote('postcard'),
+      },
+    ].filter(({ object }) => object), // a model that failed to load isn't clickable
   });
 
   let previousTime = 0;
@@ -151,6 +176,11 @@ export async function createDeskScene(container, { onDepart, onArrive, onScreenM
 
     const event = flight.update(seconds);
     if (flight.atDesk) controls.update();
+
+    // Slide the drawer toward where it should be, easing in at the end.
+    const pull = drawer.userData.target - drawer.position.z;
+    drawer.position.z += pull * Math.min(1, seconds * (reducedMotion.matches ? 60 : 7));
+    drawer.getObjectByName('drawer-note').visible = drawer.position.z > DRAWER_OPEN * 0.75;
 
     // Settle the desk while flying in, so the screen lines up on arrival.
     const amount = reducedMotion.matches ? 0 : 1 - flight.progress;

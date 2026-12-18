@@ -1,7 +1,7 @@
 import './desktop.css';
 import { desktopScale } from './look.js';
 import { escapeHtml } from '../content-html.js';
-import { desktopPrograms, programs } from './programs.js';
+import { desktopPrograms, programs, startMenuPrograms } from './programs.js';
 import { createTaskbar } from './taskbar.js';
 import { createWindowManager } from './windows.js';
 
@@ -81,11 +81,12 @@ export function createDesktop({ onShutDown }) {
   let scale = 1;
   const windows = createWindowManager({
     area: workspace,
+    programs,
     getScale: () => scale,
     onChange: () => taskbar.showWindows(windows.list()),
   });
   const taskbar = createTaskbar({
-    programs,
+    programs: startMenuPrograms,
     onOpen: windows.open,
     onToggleWindow: windows.toggle,
     onShutDown() {

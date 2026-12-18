@@ -397,3 +397,42 @@
   margin: 4px 2px;
   background: linear-gradient(#808080 50%, #fff 50%);
 }
+
+/* Capture-the-flag puzzle */
+.workspace .window-body .field-row-stacked {
+  margin-bottom: 10px;
+}
+
+.decoder-output {
+  display: block;
+  min-height: 26px;
+  padding: 3px 6px;
+  background: #000;
+  color: #33ff66;
+  font: 18px/1.2 'Lucida Console', Monaco, Consolas, monospace;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.vault .vault-message {
+  min-height: 1.5em;
+  margin-top: 10px;
+  color: #b3261e;
+}
+
+.workspace .prize {
+  text-align: center;
+}
+
+.prize .prize-title {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.prize .flag {
+  padding: 6px;
+  background: #000;
+  color: #33ff66;
+  font: 15px/1.4 'Lucida Console', Monaco, Consolas, monospace;
+  user-select: all;
+}
